@@ -7,33 +7,9 @@ import type {
   SingleEvaluationResponse,
 } from "../types/api";
 
-const STORAGE_KEY = "resume_parser_api_base_url";
-
-export function getDefaultApiBaseUrl(): string {
-  const envUrl = import.meta.env.VITE_API_BASE_URL as string | undefined;
-  return (envUrl && envUrl.trim().replace(/\/+$/, "")) || "http://localhost:8000";
-}
-
 export function getApiBaseUrl(): string {
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved && saved.trim()) {
-      return saved.trim().replace(/\/+$/, "");
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-  return getDefaultApiBaseUrl();
-}
-
-export function setApiBaseUrl(url: string): string {
-  const normalized = url.trim().replace(/\/+$/, "") || getDefaultApiBaseUrl();
-  try {
-    window.localStorage.setItem(STORAGE_KEY, normalized);
-  } catch {
-    // Ignore storage access errors
-  }
-  return normalized;
+  const envUrl = import.meta.env.VITE_API_BASE_URL;
+  return (envUrl && envUrl.trim().replace(/\/+$/, "")) || "http://localhost:8000";
 }
 
 export class ApiError extends Error {
@@ -88,8 +64,8 @@ async function request<T>(path: string, init?: RequestInit, baseUrl = getApiBase
 }
 
 export const apiClient = {
-  checkHealth(baseUrl?: string): Promise<HealthResponse> {
-    return request<HealthResponse>("/health", undefined, baseUrl);
+  checkHealth(): Promise<HealthResponse> {
+    return request<HealthResponse>("/health");
   },
 
   parseJob(jobDescription: string): Promise<JobD> {

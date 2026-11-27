@@ -139,28 +139,6 @@ pre {
   border-color: #fecaca;
 }
 
-.settings-drawer {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 12px 24px;
-  border-top: 1px solid var(--border);
-  background: var(--surface-subtle);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 0.85rem;
-}
-
-.settings-drawer input {
-  flex: 1;
-  min-width: 240px;
-  padding: 7px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  font-size: 0.85rem;
-}
-
 .tabbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -661,6 +639,13 @@ pre {
   margin-bottom: 2px;
 }
 
+.detail-panel__title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .detail-panel__name {
   font-size: 1.25rem;
   font-weight: 700;
@@ -790,6 +775,21 @@ pre {
 .badge--warning {
   background: var(--warning-soft);
   color: var(--warning);
+}
+
+.badge--score-high {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.badge--score-medium {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.badge--score-low {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .exp-met-row {

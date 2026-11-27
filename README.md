@@ -4,7 +4,7 @@ React + TypeScript + Vite frontend for the [resume_parser](https://github.com/Pu
 
 ## Features
 
-- **Backend Health Indicator & URL Switcher**: Live status check against `GET /health`, with an in-app Backend URL switcher saved to `localStorage`.
+- **Backend Health Indicator**: Live status check against `GET /health` using `VITE_API_BASE_URL` (defaults to `http://localhost:8000`).
 - **Screen & Rank Candidates**:
   - Paste or load a sample Job Description and optionally preview its extracted `JobD` schema (`POST /api/v1/jobs/parse`).
   - Drag-and-drop multiple `.pdf` and `.docx` resumes and evaluate them in batch (`POST /api/v1/evaluate`).

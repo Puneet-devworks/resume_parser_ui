@@ -112,6 +112,7 @@ describe("App integration", () => {
     await waitFor(() => {
       expect(screen.getByText(/API Online/i)).toBeInTheDocument();
     });
+    expect(screen.queryByRole("button", { name: /Backend URL/i })).not.toBeInTheDocument();
 
     const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
     const pdfFile = new File(["dummy pdf"], "alice.pdf", { type: "application/pdf" });
@@ -125,6 +126,7 @@ describe("App integration", () => {
     });
 
     expect(screen.getAllByText("Alice Doe").length).toBeGreaterThan(0);
+    expect(screen.getByText(/91% Match/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Great match for SDE-I/i).length).toBeGreaterThan(0);
   });
 });

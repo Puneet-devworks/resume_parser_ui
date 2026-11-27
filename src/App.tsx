@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, FileSearch, Layers, RefreshCw, Server, Settings2, XCircle } from "lucide-react";
-import { apiClient, getApiBaseUrl, setApiBaseUrl } from "./api/client";
+import { CheckCircle2, FileSearch, Layers, RefreshCw, XCircle } from "lucide-react";
+import { apiClient } from "./api/client";
 import { BatchScreener } from "./components/BatchScreener";
 import { ResumeParserPlayground } from "./components/ResumeParserPlayground";
 import type { HealthResponse } from "./types/api";
@@ -9,17 +9,15 @@ type ActiveTab = "screen" | "parser";
 
 export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("screen");
-  const [backendUrl, setBackendUrl] = useState<string>(() => getApiBaseUrl());
-  const [showSettings, setShowSettings] = useState(false);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
   const [checkingHealth, setCheckingHealth] = useState(false);
 
-  const refreshHealth = useCallback(async (targetUrl?: string) => {
+  const refreshHealth = useCallback(async () => {
     setCheckingHealth(true);
     setHealthError(null);
     try {
-      const data = await apiClient.checkHealth(targetUrl ?? getApiBaseUrl());
+      const data = await apiClient.checkHealth();
       setHealth(data);
     } catch (err) {
       setHealth(null);
@@ -32,14 +30,6 @@ export function App() {
   useEffect(() => {
     void refreshHealth();
   }, [refreshHealth]);
-
-  const handleSaveBackendUrl = (e: React.FormEvent) => {
-    e.preventDefault();
-    const saved = setApiBaseUrl(backendUrl);
-    setBackendUrl(saved);
-    setShowSettings(false);
-    void refreshHealth(saved);
-  };
 
   return (
     <div className="app-shell">
@@ -84,34 +74,8 @@ export function App() {
                 <RefreshCw size={13} className={checkingHealth ? "spin" : ""} />
               </button>
             </div>
-
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm"
-              onClick={() => setShowSettings((prev) => !prev)}
-            >
-              <Settings2 size={15} /> Backend URL
-            </button>
           </div>
         </div>
-
-        {showSettings && (
-          <form className="settings-drawer" onSubmit={handleSaveBackendUrl}>
-            <Server size={16} className="icon-accent" />
-            <label htmlFor="backend-url-input">FastAPI Base URL:</label>
-            <input
-              id="backend-url-input"
-              type="url"
-              value={backendUrl}
-              onChange={(e) => setBackendUrl(e.target.value)}
-              placeholder="http://localhost:8000"
-              required
-            />
-            <button type="submit" className="btn btn--primary btn--sm">
-              Save & Test
-            </button>
-          </form>
-        )}
       </header>
 
       <nav className="tabbar">

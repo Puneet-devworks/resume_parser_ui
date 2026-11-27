@@ -9,7 +9,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { CandidateEvaluation } from "../types/api";
-import { normalizeMatchDetails } from "../utils/formatters";
+import { getScoreTier, normalizeMatchDetails } from "../utils/formatters";
 import { ScoreRing } from "./ScoreRing";
 
 interface CandidateDetailPanelProps {
@@ -20,13 +20,20 @@ export function CandidateDetailPanel({ candidate }: CandidateDetailPanelProps) {
   const { parsed_resume: resume, match_result: match, filename } = candidate;
   const details = normalizeMatchDetails(match.details);
   const displayName = resume.name || details.candidateName || filename || "Unnamed Candidate";
+  const scorePercent = Number.isInteger(match.score)
+    ? match.score
+    : Number(match.score.toFixed(1));
+  const tier = getScoreTier(match.score);
 
   return (
     <div className="card detail-panel">
       <div className="detail-panel__top">
         <div>
           <div className="detail-panel__eyebrow">{filename || "Candidate Profile"}</div>
-          <h3 className="detail-panel__name">{displayName}</h3>
+          <div className="detail-panel__title-row">
+            <h3 className="detail-panel__name">{displayName}</h3>
+            <span className={`badge badge--score-${tier}`}>{scorePercent}% Match</span>
+          </div>
           <div className="contact-row">
             {resume.email && (
               <span>
