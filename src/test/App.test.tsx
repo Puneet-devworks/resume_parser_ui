@@ -129,4 +129,30 @@ describe("App integration", () => {
     expect(screen.getByText(/91% Match/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Great match for SDE-I/i).length).toBeGreaterThan(0);
   });
+
+  it("renders custom file picker in Single Resume Extractor and shows selected file card", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({ status: "ok", model: "openai/gpt-oss-120b", groq_configured: true }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      )
+    );
+
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /Single Resume Extractor/i }));
+
+    expect(screen.getByText(/Browse Resume/i)).toBeInTheDocument();
+
+    const fileInput = screen.getByLabelText(/Upload resume file/i) as HTMLInputElement;
+    const docxFile = new File(["dummy docx"], "candidate.docx", {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    });
+    fireEvent.change(fileInput, { target: { files: [docxFile] } });
+
+    expect(screen.getByText("candidate.docx")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Change File/i })).toBeInTheDocument();
+  });
 });

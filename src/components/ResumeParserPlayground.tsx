@@ -1,15 +1,44 @@
-import { useState } from "react";
-import { AlertTriangle, FileUp, Loader2, Sparkles } from "lucide-react";
+import { useRef, useState } from "react";
+import {
+  AlertTriangle,
+  FileUp,
+  Loader2,
+  RefreshCw,
+  Sparkles,
+  Trash2,
+  UploadCloud,
+} from "lucide-react";
 import { apiClient, ApiError } from "../api/client";
 import type { Resume } from "../types/api";
+import { formatBytes } from "../utils/formatters";
+
+const ACCEPTED_EXTENSIONS = [".pdf", ".docx"];
+
+function isSupportedResume(file: File): boolean {
+  const lower = file.name.toLowerCase();
+  return ACCEPTED_EXTENSIONS.some((ext) => lower.endsWith(ext));
+}
 
 export function ResumeParserPlayground() {
   const [mode, setMode] = useState<"file" | "text">("file");
   const [file, setFile] = useState<File | null>(null);
+  const [dragActive, setDragActive] = useState(false);
   const [resumeText, setResumeText] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [parsedResume, setParsedResume] = useState<Resume | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleSelectFile = (incoming: File | undefined) => {
+    if (!incoming) return;
+    if (!isSupportedResume(incoming)) {
+      setError(`Unsupported file '${incoming.name}'. Please upload a .pdf or .docx resume.`);
+      return;
+    }
+    setError(null);
+    setFile(incoming);
+  };
 
   const handleParse = async () => {
     setError(null);
@@ -66,13 +95,79 @@ export function ResumeParserPlayground() {
         </div>
 
         {mode === "file" ? (
-          <div className="single-upload-row">
+          <div className="single-upload-wrap">
             <input
+              ref={fileInputRef}
               type="file"
               accept=".pdf,.docx"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              hidden
+              aria-label="Upload resume file"
+              onChange={(e) => {
+                handleSelectFile(e.target.files?.[0]);
+                e.target.value = "";
+              }}
             />
-            {file && <span className="muted-text">Selected: {file.name}</span>}
+
+            {!file ? (
+              <div
+                className={`dropzone dropzone--compact ${dragActive ? "dropzone--active" : ""}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragActive(true);
+                }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragActive(false);
+                  handleSelectFile(e.dataTransfer.files?.[0]);
+                }}
+                onClick={() => fileInputRef.current?.click()}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+              >
+                <div className="dropzone__badge">
+                  <UploadCloud size={22} />
+                </div>
+                <p className="dropzone__title">Drop a resume here or click to select a file</p>
+                <p className="dropzone__subtitle">PDF or DOCX format • Max 10 MB</p>
+                <span className="btn btn--secondary btn--sm dropzone__cta">Browse Resume</span>
+              </div>
+            ) : (
+              <div className="selected-file-card">
+                <div className="file-item__meta">
+                  <span className="file-ext">
+                    {file.name.toLowerCase().endsWith(".pdf") ? "PDF" : "DOCX"}
+                  </span>
+                  <div>
+                    <div className="file-name">{file.name}</div>
+                    <div className="file-size">{formatBytes(file.size)} • Ready to extract</div>
+                  </div>
+                </div>
+                <div className="button-row">
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <RefreshCw size={13} /> Change File
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    onClick={() => setFile(null)}
+                    aria-label="Remove selected file"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <textarea
